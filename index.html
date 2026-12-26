@@ -28,6 +28,7 @@ body.calc{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .calc .row button{padding:1vh 0}
 .disp{flex:1;min-height:0;overflow:auto;background:#121a19;border:3px solid #0b5259;border-radius:16px;padding:1.5vh 14px;color:#d8f3e0;font:700 min(22px,3vh)/1.5 ui-monospace,monospace;box-shadow:inset 0 3px 10px #000}
 .disp div{white-space:pre-wrap}.disp .warn{color:#ffc857;font-size:1.15em;text-align:center;line-height:1.35;margin-bottom:1vh}.disp .out{color:#fff;font-size:1.15em;text-align:center;margin-top:1vh}
+.disp .out{white-space:nowrap;font-size:min(22px,5vw,3vh)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vh 8px}
 .pad button{height:7vh;padding:0;margin:0;font-size:3.2vh;touch-action:manipulation}img{max-width:100%;border-radius:14px}
 </style></head><body><div id="app"></div><script>
@@ -98,7 +99,7 @@ function render(){
   line('Nezabudnite nastaviť typ a materiál krabice!','warn');
   if(act!=='x'){const names={d:['Dĺžka','Zadajte dĺžku:'],s:['Šírka','Zadajte šírku:'],v:['Výška','Zadajte výšku:']};
    for(const k of ['d','s','v']){if(k===act){line(names[k][1]+' '+val[k]+'_');break}line(names[k][0]+': '+val[k])}}
-  else{line(mat+' / '+typ+'   '+val.d+' x '+val.s+' x '+val.v,'out');line(calc(typ,mat,+val.d,+val.s,+val.v).h,'out')}
+  else{line((mat==='BC'?'5VL BC':'3VL B')+' / FEFCO '+typ,'out');line(val.d+' x '+val.s+' x '+val.v,'out');line(calc(typ,mat,+val.d,+val.s,+val.v).h,'out')}
   const tog=el('div',{className:'row'});
   ['0200','0201','0203'].forEach(t=>tog.append(btn(t,()=>{typ=t;render()},typ===t?'on':'')));
   ['B','BC'].forEach(m=>tog.append(btn(m,()=>{mat=m;render()},mat===m?'on':'')));
