@@ -37,7 +37,7 @@ const color=t=>t==='0200'?'#2e7d32':t==='0203'?'#1565c0':'#795548';
 const norm=f=>/\d/.test(f[0])?'0–9':f[0].normalize('NFD')[0].toUpperCase();
 async function call(q){const u=get('url');if(!u)throw 0;const r=await fetch(u+'?'+q);if(!r.ok)throw 0;return r.text()}
 async function sync(){
- if(!get('url')){info='Zadajte adresu skriptu v časti Admin.';render();return}
+ if(!get('url')){info='Zadajte adresu skriptu v časti Nastavenia.';render();return}
  try{const t=await call('akcia=databaza');if(!t.startsWith('DB\n'))throw 0;
   set('db',t.slice(3));data=parse(t.slice(3));set('when',new Date().toLocaleString('sk'));info='';
  }catch(e){info='Bez spojenia, uložené údaje.'}
@@ -52,19 +52,24 @@ async function sync(){
 }
 const pics=()=>get('pics').split('\n').slice(1).map(l=>l.split('\t')).filter(p=>p.length===2);
 const stored=async id=>{const r=await(await caches.open('obrazky')).match('/img/'+id);return r?r.text():''};
+const width=()=>val.d&&val.s?Math.min(+val.d,+val.s):0,badV=()=>!!val.v&&(+val.v<70||+val.v>800);
+function check(){
+ if(width()>720){alert('Šírka '+width()+' mm je väčšia ako maximum stroja 720 mm.\n(Šírka je menší z rozmerov dĺžka a šírka.)');val.s='';act='s';return false}
+ if(badV()){alert('Výška '+val.v+' mm je mimo rozsahu stroja 70 až 800 mm.');val.v='';act='v';return false}
+ return true}
 function key(k){
  if(k==='⌫'){if(act==='x')act='v';val[act]=val[act].slice(0,-1)}
- else if(k==='Enter'){if(act==='x'||!val[act])return;if(+val.s>+val.d&&val.d)[val.d,val.s]=[val.s,val.d];act=act==='d'?'s':act==='s'?'v':'x'}
- else{if(act==='x'){val={d:'',s:'',v:''};act='d'}if(val[act].length<4&&(val[act]||k!=='0'))val[act]+=k}
+ else if(k==='Enter'){if(act==='x'||!val[act])return;if(+val.s>+val.d&&val.d)[val.d,val.s]=[val.s,val.d];if(check())act=act==='d'?'s':act==='s'?'v':'x'}
+ else{if(act==='x'){val={d:'',s:'',v:''};act='d'}if(val[act].length<4&&(val[act]||k!=='0'))val[act]+=k;if(act==='v'&&+val.v>800)check()}
  render()}
 function render(){
  app.textContent='';
  if(scr!=='menu'){const up={firms:'db',items:'firms',detail:'items',pic:'pics'}[scr]||'menu';
-  const title={firms:'Firmy na '+letter,items:firm,pic:pic&&pic.name,admin:'Admin'}[scr];
+  const title={firms:'Firmy na '+letter,items:firm,pic:pic&&pic.name,admin:'Nastavenia'}[scr];
   const t=el('div',{className:'title',textContent:title||''});if(!title)t.style.visibility='hidden';
   app.append(el('div',{className:'nav'},btn('‹ Späť',()=>go(up)),t,btn('⌂ Menu',()=>go('menu'))))}
  if(scr==='menu'){app.append(el('img',{src:'menu.jpg',alt:''}));
-  [['Databáza','db'],['Kalkulačka','calc'],['Záznamy','pics'],['Admin','admin']].forEach(([n,s])=>app.append(btn(n,()=>{go(s);if(s==='db'||s==='pics')sync()},'menu')))}
+  [['Databáza','db'],['Kalkulačka','calc'],['Záznamy','pics'],['Nastavenia','admin']].forEach(([n,s])=>app.append(btn(n,()=>{go(s);if(s==='db'||s==='pics')sync()},'menu')))}
  else if(scr==='db'){app.append(el('small',{textContent:info||(get('when')?'Načítané '+get('when'):'')}),btn('⟳  Aktualizovať',sync));
   const used=new Set(data.map(x=>norm(x.f))),kb=el('div',{className:'push'});
   ['QWERTZUIOP','ASDFGHJKL','YXCVBNM',['0–9']].forEach(r=>{const row=el('div',{className:'row'});row.style.marginTop='6px';
@@ -79,9 +84,10 @@ function render(){
   c.style.cssText=`border:${x.m==='BC'?4:2}px solid ${color(x.t)};border-radius:14px;padding:16px;background:#f3ede3;font-size:20px`;app.append(c)}
  else if(scr==='calc'){const lcd=el('div',{className:'lcd'});
   const cell=(t,span,bg,f)=>{const e=el('div',{textContent:t,onclick:f||null});e.style.cssText=`grid-column:span ${span};background:${bg}`;lcd.append(e);return e};
-  for(const k of ['d','s','v']){const e=cell((k==='s'?'š':k)+'\n'+val[k],2,'#f3ede3',()=>{act=k;val[k]='';render()});if(act===k)e.style.border='3px solid #0b5259'}
-  const r=val.d&&val.s&&val.v?calc(typ,mat,Math.max(+val.d,+val.s),Math.min(+val.d,+val.s),+val.v):null;
-  cell('Hárok\n'+(r?r.h:''),4,'#c8ecc0');cell('Biga\n'+(r?r.biga:''),2,'#bfddf5');
+  for(const k of ['d','s','v']){const e=cell({d:'dĺžka',s:'šírka',v:'výška'}[k]+'\n'+val[k],2,'#f3ede3',()=>{act=k;val[k]='';render()});if(act===k)e.style.border='3px solid #0b5259'}
+  const bad=val.d&&val.s&&val.v&&(width()>720||badV());
+  const r=val.d&&val.s&&val.v&&!bad?calc(typ,mat,Math.max(+val.d,+val.s),Math.min(+val.d,+val.s),+val.v):null;
+  cell('Hárok\n'+(r?r.h:bad?'mimo limitu stroja':''),4,'#c8ecc0');cell('Biga\n'+(r?r.biga:''),2,'#bfddf5');
   for(let i=0;i<5;i++)cell(i+1+'. '+(r?r.cuts[i]:''),2,'#fbefa6');
   const tog=el('div',{className:'row'});
   ['0200','0201','0203'].forEach(t=>tog.append(btn(t,()=>{typ=t;render()},typ===t?'on':'')));
