@@ -18,7 +18,16 @@ input{font:inherit;padding:12px;border-radius:12px;border:1px solid #8c7d68;back
 .card{display:flex;gap:10px;text-align:center;border-style:solid}.card span{flex:1;white-space:pre-line}
 .lcd{background:#d6ddd0;border:3px solid #0b5259;border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .lcd>*{border:1px solid #000;border-radius:8px;padding:6px 2px;text-align:center;font:700 16px ui-monospace,monospace;white-space:pre-line}
-.push{margin-top:auto}img{max-width:100%;border-radius:14px}
+.push{margin-top:auto}
+/* kalkulacka: vzdy cela na jednej obrazovke */
+body.calc{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.calc #app{height:100%;min-height:0;gap:1vh;padding:1vh 10px}
+.calc .nav{position:static;padding:0}.calc .nav button{padding:.8vh 12px}
+.calc .lcd{flex:1;min-height:0;grid-template-rows:1.5fr 1.3fr 1fr 1fr;gap:.8vh;padding:.8vh}
+.calc .lcd>*{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:0 2px;line-height:1.2;font-size:min(17px,2.4vh)}
+.calc .row button{padding:1vh 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vh 8px}
+.pad button{height:7vh;padding:0;margin:0;font-size:3.2vh;touch-action:manipulation}img{max-width:100%;border-radius:14px}
 </style></head><body><div id="app"></div><script>
 const app=document.getElementById('app');
 let scr='menu',letter='',firm='',box=null,info='',pic=null;
@@ -63,7 +72,7 @@ function key(k){
  else{if(act==='x'){val={d:'',s:'',v:''};act='d'}if(val[act].length<4&&(val[act]||k!=='0'))val[act]+=k;if(act==='v'&&+val.v>800)check()}
  render()}
 function render(){
- app.textContent='';
+ app.textContent='';document.body.className=scr;
  if(scr!=='menu'){const up={firms:'db',items:'firms',detail:'items',pic:'pics'}[scr]||'menu';
   const title={firms:'Firmy na '+letter,items:firm,pic:pic&&pic.name,admin:'Nastavenia'}[scr];
   const t=el('div',{className:'title',textContent:title||''});if(!title)t.style.visibility='hidden';
@@ -92,8 +101,8 @@ function render(){
   const tog=el('div',{className:'row'});
   ['0200','0201','0203'].forEach(t=>tog.append(btn(t,()=>{typ=t;render()},typ===t?'on':'')));
   ['B','BC'].forEach(m=>tog.append(btn(m,()=>{mat=m;render()},mat===m?'on':'')));
-  const pad=el('div',{className:'push'});pad.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
-  ['1','2','3','4','5','6','7','8','9','⌫','0','Enter'].forEach(k=>{const b=btn(k,()=>key(k),k==='Enter'?'on':'');b.style.cssText='font-size:24px;padding:13px;touch-action:manipulation';pad.append(b)});
+  const pad=el('div',{className:'pad'});
+  ['1','2','3','4','5','6','7','8','9','⌫','0','Enter'].forEach(k=>{const b=btn(k,()=>key(k),k==='Enter'?'on':'');pad.append(b)});
   app.append(lcd,tog,pad)}
  else if(scr==='pics'){if(!pics().length)app.append(el('p',{textContent:'Zatiaľ nie sú stiahnuté žiadne obrázky.'}));
   pics().forEach(([id,name])=>{name=name.replace(/\.(jpe?g|png)$/i,'');const im=el('img',{alt:''});im.style.cssText='width:80px;height:80px;object-fit:cover';
