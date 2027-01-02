@@ -19,6 +19,22 @@ input{font:inherit;padding:12px;border-radius:12px;border:1px solid #8c7d68;back
 .lcd{background:#d6ddd0;border:3px solid #0b5259;border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .lcd>*{border:1px solid #000;border-radius:8px;padding:6px 2px;text-align:center;font:700 16px ui-monospace,monospace;white-space:pre-line}
 .push{margin-top:auto}img{max-width:100%;border-radius:14px}
+
+body{background:#8fc4c8;padding:0}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(255,246,234,.3),rgba(203,179,146,.22)),var(--bg,url(pozadie.jpg)) center/cover}
+#app{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+button,.title{border:2px solid rgba(255,255,255,.9);background:linear-gradient(rgba(255,249,240,.72),rgba(235,220,198,.55));box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),inset 0 2px 2px #fff,0 4px 10px rgba(30,60,70,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+button:active,button.on{transform:translateY(2px);box-shadow:inset 0 2px 2px rgba(255,255,255,.6),0 0 12px #3fe0d4}
+button.on{background:linear-gradient(rgba(23,143,138,.92),rgba(15,92,99,.95))}
+input,.lcd{background:rgba(255,250,242,.6);border:2px solid #fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lcd>*{border-color:rgba(60,50,40,.55)}
+.nav{background:rgba(255,255,255,.35);border-radius:16px;padding:6px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#app.calc{height:100vh;height:100dvh;min-height:0;gap:8px}
+.calc>*{flex-shrink:0}
+.calc .lcd{padding:6px;gap:5px}.calc .lcd>*{padding:4px 2px;font-size:15px}
+.calc .row button{padding:8px 0}
+.calc .push{flex:1 1 0;min-height:180px;grid-auto-rows:minmax(0,1fr)}
+.calc .push button{margin:0}
 </style></head><body><div id="app"></div><script>
 const app=document.getElementById('app');
 let scr='menu',letter='',firm='',box=null,info='',pic=null;
@@ -63,7 +79,7 @@ function key(k){
  else{if(act==='x'){val={d:'',s:'',v:''};act='d'}if(val[act].length<4&&(val[act]||k!=='0'))val[act]+=k;if(act==='v'&&+val.v>800)check()}
  render()}
 function render(){
- app.textContent='';
+ app.textContent='';app.className=scr;
  if(scr!=='menu'){const up={firms:'db',items:'firms',detail:'items',pic:'pics'}[scr]||'menu';
   const title={firms:'Firmy na '+letter,items:firm,pic:pic&&pic.name,admin:'Nastavenia'}[scr];
   const t=el('div',{className:'title',textContent:title||''});if(!title)t.style.visibility='hidden';
@@ -78,10 +94,10 @@ function render(){
  else if(scr==='firms'){[...new Set(data.filter(x=>norm(x.f)===letter).map(x=>x.f))].sort((a,b)=>a.localeCompare(b,'sk')).forEach(f=>app.append(btn(f+'  ('+data.filter(x=>x.f===f).length+')',()=>{firm=f;go('items')})))}
  else if(scr==='items'){data.filter(x=>x.f===firm).sort((a,b)=>b.d-a.d||b.s-a.s).forEach(x=>{
    const b=el('button',{className:'card',onclick:()=>{box=x;go('detail')}},el('b',{textContent:x.m+' / '+x.t}),el('span',{textContent:x.d+'x'+x.s+'x'+x.v+'\n'+calc(x.t,x.m,x.d,x.s,x.v).h+(x.n?'\n'+x.n:'')}));
-   b.style.border=(x.m==='BC'?4:2)+'px solid '+color(x.t);app.append(b)})}
+   b.style.border=(x.m==='BC'?4:2)+'px solid '+color(x.t);b.style.background=`linear-gradient(${color(x.t)}22,${color(x.t)}38),rgba(255,250,242,.6)`;app.append(b)})}
  else if(scr==='detail'){const x=box,r=calc(x.t,x.m,x.d,x.s,x.v);
   const c=el('div',{className:'card'},el('span',{textContent:`Odberateľ:\n${x.f}\n\nRozmer krabice:\n${x.m} / ${x.t}    ${x.d}x${x.s}x${x.v}\n\nRozmer hárku:\n${r.h}\n\nBiga:\n${r.biga}\n\nVýseky:\n${r.cuts.map((n,i)=>i+1+'. '+n).join('   ')}\n\n${x.n}`}));
-  c.style.cssText=`border:${x.m==='BC'?4:2}px solid ${color(x.t)};border-radius:14px;padding:16px;background:#f3ede3;font-size:20px`;app.append(c)}
+  c.style.cssText=`border:${x.m==='BC'?4:2}px solid ${color(x.t)};border-radius:18px;padding:16px;background:${color(x.t)}2e;box-shadow:inset 0 0 0 40vmax rgba(255,250,242,.45);font-size:20px`;app.append(c)}
  else if(scr==='calc'){const lcd=el('div',{className:'lcd'});
   const cell=(t,span,bg,f)=>{const e=el('div',{textContent:t,onclick:f||null});e.style.cssText=`grid-column:span ${span};background:${bg}`;lcd.append(e);return e};
   for(const k of ['d','s','v']){const e=cell({d:'dĺžka',s:'šírka',v:'výška'}[k]+'\n'+val[k],2,'#f3ede3',()=>{act=k;val[k]='';render()});if(act===k)e.style.border='3px solid #0b5259'}
@@ -93,7 +109,7 @@ function render(){
   ['0200','0201','0203'].forEach(t=>tog.append(btn(t,()=>{typ=t;render()},typ===t?'on':'')));
   ['B','BC'].forEach(m=>tog.append(btn(m,()=>{mat=m;render()},mat===m?'on':'')));
   const pad=el('div',{className:'push'});pad.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
-  ['1','2','3','4','5','6','7','8','9','⌫','0','Enter'].forEach(k=>{const b=btn(k,()=>key(k),k==='Enter'?'on':'');b.style.cssText='font-size:24px;padding:13px;touch-action:manipulation';pad.append(b)});
+  ['1','2','3','4','5','6','7','8','9','⌫','0','Enter'].forEach(k=>{const b=btn(k,()=>key(k),k==='Enter'?'on':'');b.style.cssText='font-size:24px;padding:0;touch-action:manipulation';pad.append(b)});
   app.append(lcd,tog,pad)}
  else if(scr==='pics'){if(!pics().length)app.append(el('p',{textContent:'Zatiaľ nie sú stiahnuté žiadne obrázky.'}));
   pics().forEach(([id,name])=>{name=name.replace(/\.(jpe?g|png)$/i,'');const im=el('img',{alt:''});im.style.cssText='width:80px;height:80px;object-fit:cover';
@@ -102,8 +118,15 @@ function render(){
  else if(scr==='pic'){const im=el('img',{src:pic.d,alt:pic.name});let big=false;im.onclick=()=>{big=!big;im.style.maxWidth=big?'none':'100%';im.style.width=big?'250%':''};
   const w=el('div',{},im);w.style.overflow='auto';app.append(w)}
  else{const u=el('input',{value:get('url'),placeholder:'Adresa skriptu (…/exec)'});
-  app.append(u,btn('Uložiť',()=>{set('url',u.value.trim());go('menu');sync()}))}
+  app.append(u,btn('Uložiť',()=>{set('url',u.value.trim());go('menu');sync()}));
+  const f=el('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>upload(f.files[0])});
+  app.append(f,btn('Nahrať obrázok na pozadie',()=>f.click()),btn('Vrátiť pôvodné pozadie',async()=>{await(await caches.open('pozadie')).delete('/bg');document.body.style.removeProperty('--bg')}))}
 }
+const useBg=d=>document.body.style.setProperty('--bg',`url("${d}")`);
+async function upload(file){if(!file)return;try{const b=await createImageBitmap(file),k=Math.min(1,2000/Math.max(b.width,b.height)),c=el('canvas',{width:b.width*k,height:b.height*k});
+ c.getContext('2d').drawImage(b,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.88);await(await caches.open('pozadie')).put('/bg',new Response(d));useBg(d)}catch(e){alert('Obrázok sa nepodarilo načítať.')}}
+caches.open('pozadie').then(c=>c.match('/bg')).then(r=>r&&r.text().then(useBg)).catch(()=>{});
+addEventListener('click',()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&/Android/.test(navigator.userAgent))d.requestFullscreen().catch(()=>{})},true);
 render();sync();addEventListener('online',sync);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
