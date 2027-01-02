@@ -18,19 +18,7 @@ input{font:inherit;padding:12px;border-radius:12px;border:1px solid #8c7d68;back
 .card{display:flex;gap:10px;text-align:center;border-style:solid}.card span{flex:1;white-space:pre-line}
 .lcd{background:#d6ddd0;border:3px solid #0b5259;border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .lcd>*{border:1px solid #000;border-radius:8px;padding:6px 2px;text-align:center;font:700 16px ui-monospace,monospace;white-space:pre-line}
-.push{margin-top:auto}
-/* kalkulacka: vzdy cela na jednej obrazovke */
-body.calc{height:100vh;height:100dvh;min-height:0;overflow:hidden}
-.calc #app{height:100%;min-height:0;gap:1vh;padding:1vh 10px}
-.calc .nav{position:static;padding:0}.calc .nav button{padding:.8vh 12px}
-.calc .lcd{flex:1;min-height:0;grid-template-rows:1.5fr 1.3fr 1fr 1fr;gap:.8vh;padding:.8vh}
-.calc .lcd>*{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:0 2px;line-height:1.2;font-size:min(17px,2.4vh)}
-.calc .row button{padding:1vh 0}
-.disp{flex:1;min-height:0;overflow:auto;background:#121a19;border:3px solid #0b5259;border-radius:16px;padding:1.5vh 14px;color:#d8f3e0;font:700 min(22px,3vh)/1.5 ui-monospace,monospace;box-shadow:inset 0 3px 10px #000}
-.disp div{white-space:pre-wrap}.disp .warn{color:#ffc857;font-size:1.15em;text-align:center;line-height:1.35;margin-bottom:1vh}.disp .out{color:#fff;font-size:1.15em;text-align:center;margin-top:1vh}
-.disp .out{white-space:nowrap;font-size:min(22px,5vw,3vh)}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vh 8px}
-.pad button{height:7vh;padding:0;margin:0;font-size:3.2vh;touch-action:manipulation}img{max-width:100%;border-radius:14px}
+.push{margin-top:auto}img{max-width:100%;border-radius:14px}
 </style></head><body><div id="app"></div><script>
 const app=document.getElementById('app');
 let scr='menu',letter='',firm='',box=null,info='',pic=null;
@@ -70,17 +58,17 @@ function check(){
  if(badV()){alert('Výška '+val.v+' mm je mimo rozsahu stroja 70 až 800 mm.');val.v='';act='v';return false}
  return true}
 function key(k){
- if(k==='⌫'){if(act==='x')act='v';else if(!val[act])act=act==='v'?'s':'d';val[act]=val[act].slice(0,-1)}
- else if(k==='Enter'){if(act==='x'||!val[act])return;if(val.s&&+val.s>+val.d)[val.d,val.s]=[val.s,val.d];if(check())act=act==='d'?'s':act==='s'?'v':'x'}
+ if(k==='⌫'){if(act==='x')act='v';val[act]=val[act].slice(0,-1)}
+ else if(k==='Enter'){if(act==='x'||!val[act])return;if(+val.s>+val.d&&val.d)[val.d,val.s]=[val.s,val.d];if(check())act=act==='d'?'s':act==='s'?'v':'x'}
  else{if(act==='x'){val={d:'',s:'',v:''};act='d'}if(val[act].length<4&&(val[act]||k!=='0'))val[act]+=k;if(act==='v'&&+val.v>800)check()}
  render()}
 function render(){
- app.textContent='';document.body.className=scr;
+ app.textContent='';
  if(scr!=='menu'){const up={firms:'db',items:'firms',detail:'items',pic:'pics'}[scr]||'menu';
   const title={firms:'Firmy na '+letter,items:firm,pic:pic&&pic.name,admin:'Nastavenia'}[scr];
   const t=el('div',{className:'title',textContent:title||''});if(!title)t.style.visibility='hidden';
   app.append(el('div',{className:'nav'},btn('‹ Späť',()=>go(up)),t,btn('⌂ Menu',()=>go('menu'))))}
- if(scr==='menu'){app.append(el('img',{src:'menu.jpg',alt:''}));
+ if(scr==='menu'){app.append(el('img',{src:'logo.png',alt:''}));
   [['Databáza','db'],['Kalkulačka','calc'],['Záznamy','pics'],['Nastavenia','admin']].forEach(([n,s])=>app.append(btn(n,()=>{go(s);if(s==='db'||s==='pics')sync()},'menu')))}
  else if(scr==='db'){app.append(el('small',{textContent:info||(get('when')?'Načítané '+get('when'):'')}),btn('⟳  Aktualizovať',sync));
   const used=new Set(data.map(x=>norm(x.f))),kb=el('div',{className:'push'});
@@ -94,18 +82,19 @@ function render(){
  else if(scr==='detail'){const x=box,r=calc(x.t,x.m,x.d,x.s,x.v);
   const c=el('div',{className:'card'},el('span',{textContent:`Odberateľ:\n${x.f}\n\nRozmer krabice:\n${x.m} / ${x.t}    ${x.d}x${x.s}x${x.v}\n\nRozmer hárku:\n${r.h}\n\nBiga:\n${r.biga}\n\nVýseky:\n${r.cuts.map((n,i)=>i+1+'. '+n).join('   ')}\n\n${x.n}`}));
   c.style.cssText=`border:${x.m==='BC'?4:2}px solid ${color(x.t)};border-radius:14px;padding:16px;background:#f3ede3;font-size:20px`;app.append(c)}
- else if(scr==='calc'){const disp=el('div',{className:'disp'});
-  const line=(t,c)=>disp.append(el('div',{textContent:t,className:c||''}));
-  line('Nezabudnite nastaviť typ a materiál krabice!','warn');
-  if(act!=='x'){const names={d:['Dĺžka','Zadajte dĺžku:'],s:['Šírka','Zadajte šírku:'],v:['Výška','Zadajte výšku:']};
-   for(const k of ['d','s','v']){if(k===act){line(names[k][1]+' '+val[k]+'_');break}line(names[k][0]+': '+val[k])}}
-  else{line((mat==='BC'?'5VL BC':'3VL B')+' / FEFCO '+typ,'out');line(val.d+' x '+val.s+' x '+val.v,'out');line(calc(typ,mat,+val.d,+val.s,+val.v).h,'out')}
+ else if(scr==='calc'){const lcd=el('div',{className:'lcd'});
+  const cell=(t,span,bg,f)=>{const e=el('div',{textContent:t,onclick:f||null});e.style.cssText=`grid-column:span ${span};background:${bg}`;lcd.append(e);return e};
+  for(const k of ['d','s','v']){const e=cell({d:'dĺžka',s:'šírka',v:'výška'}[k]+'\n'+val[k],2,'#f3ede3',()=>{act=k;val[k]='';render()});if(act===k)e.style.border='3px solid #0b5259'}
+  const bad=val.d&&val.s&&val.v&&(width()>720||badV());
+  const r=val.d&&val.s&&val.v&&!bad?calc(typ,mat,Math.max(+val.d,+val.s),Math.min(+val.d,+val.s),+val.v):null;
+  cell('Hárok\n'+(r?r.h:bad?'mimo limitu stroja':''),4,'#c8ecc0');cell('Biga\n'+(r?r.biga:''),2,'#bfddf5');
+  for(let i=0;i<5;i++)cell(i+1+'. '+(r?r.cuts[i]:''),2,'#fbefa6');
   const tog=el('div',{className:'row'});
   ['0200','0201','0203'].forEach(t=>tog.append(btn(t,()=>{typ=t;render()},typ===t?'on':'')));
   ['B','BC'].forEach(m=>tog.append(btn(m,()=>{mat=m;render()},mat===m?'on':'')));
-  const pad=el('div',{className:'pad'});
-  ['1','2','3','4','5','6','7','8','9','⌫','0','Enter'].forEach(k=>{const b=btn(k,()=>key(k),k==='Enter'?'on':'');pad.append(b)});
-  app.append(disp,tog,pad)}
+  const pad=el('div',{className:'push'});pad.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','Enter'].forEach(k=>{const b=btn(k,()=>key(k),k==='Enter'?'on':'');b.style.cssText='font-size:24px;padding:13px;touch-action:manipulation';pad.append(b)});
+  app.append(lcd,tog,pad)}
  else if(scr==='pics'){if(!pics().length)app.append(el('p',{textContent:'Zatiaľ nie sú stiahnuté žiadne obrázky.'}));
   pics().forEach(([id,name])=>{name=name.replace(/\.(jpe?g|png)$/i,'');const im=el('img',{alt:''});im.style.cssText='width:80px;height:80px;object-fit:cover';
    const b=el('button',{className:'card',onclick:async()=>{const d=await stored(id);if(d){pic={name,d};go('pic')}}},im,el('span',{textContent:name}));
